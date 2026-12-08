@@ -101,6 +101,15 @@ class PagesBrowserTests(unittest.TestCase):
         self.assertTrue(all(method=='GET' for method,url in self.requests),self.requests)
         self.assertTrue(all(url.startswith(self.base+'/docs/') for method,url in self.requests),self.requests)
         self.assertFalse(any('/api/' in url for method,url in self.requests))
+        # The root entry point must also work for main / (root) Pages settings.
+        self.page.goto(self.base+'/')
+        self.assertEqual(self.page.evaluate('document.baseURI'),self.base+'/docs/')
+        self.page.locator('#enter').click()
+        for model,r in [('1','۷'),('2','۵'),('3','۹۰')]:
+            self.page.locator(f'[data-model="{model}"]').click()
+            self.page.locator('#calculate').click()
+            expect(self.page.locator('#results')).to_be_visible()
+            expect(self.page.locator('#r-result')).to_have_text(r)
         print(f"\nCompared {len(payloads)} input sets in browser Python and local Python; all equal. Static UI, mobile, and offline calculation passed.")
 
 if __name__=="__main__":

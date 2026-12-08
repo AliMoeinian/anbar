@@ -40,6 +40,10 @@ def build():
     html = html.replace(marker, '  <script src="browser-client.js?v=1" defer></script>\n' + marker)
     (PAGES / "index.html").write_text(html, encoding="utf-8")
     (PAGES / ".nojekyll").write_text("", encoding="utf-8")
+    # Also support Pages configured as main / (root), with no redirect.
+    root_html = html.replace('<head>', '<head>\n  <base href="docs/">', 1)
+    (ROOT / "index.html").write_text(root_html, encoding="utf-8")
+    (ROOT / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Pages ready in {PAGES}: {manifest['version']}; {sum(p.stat().st_size for p in PAGES.rglob('*') if p.is_file()):,} bytes")
 
 if __name__ == "__main__":
