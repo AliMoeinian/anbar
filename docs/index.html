@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محاسبات انبار | مبانی انبار</title>
+  <link rel="icon" href="university-logo.png">
+  <link rel="preload" href="fonts/Vazir-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="browser-client.js?v=1" defer></script>
+  <script src="app.js?v=5" defer></script>
+</head>
+<body>
+  <main id="welcome" class="welcome">
+    <div class="cover">
+      <img class="cover-logo" src="university-logo.png" alt="نشان دانشگاه شهید باهنر کرمان" width="90" height="110">
+      <p class="university">دانشگاه باهنر کرمان</p>
+      <h1>محاسبهٔ ذخیرهٔ احتیاطی<br>و نقطهٔ سفارش مجدد</h1>
+      <dl class="credits">
+        <div><dt>دانشجو</dt><dd>حدیث محمودآبادی</dd></div>
+        <div><dt>درس</dt><dd>مبانی انبار</dd></div>
+        <div><dt>استاد</dt><dd>استاد نامجو</dd></div>
+      </dl>
+      <button id="enter" class="primary enter">ورود به برنامه</button>
+    </div>
+  </main>
+
+  <div id="workspace" hidden>
+    <header class="topbar">
+      <div class="brand"><img src="university-logo.png" alt="" width="34" height="42"><div><strong>محاسبات انبار</strong><span>درس مبانی انبار · حدیث محمودآبادی</span></div></div>
+      <button id="home" class="text-button">صفحهٔ معرفی</button>
+    </header>
+    <main class="container">
+      <div class="page-heading"><h1 id="workspace-title" tabindex="-1">انتخاب مسئله</h1></div>
+      <nav class="model-tabs" aria-label="انتخاب مسئله">
+        <button class="model-tab active" data-model="1" aria-current="page">۱. زمان تأمین ثابت</button>
+        <button class="model-tab" data-model="2">۲. زمان تأمین متغیر</button>
+        <button class="model-tab" data-model="3">۳. کمترین هزینه</button>
+      </nav>
+
+      <form id="calculator" novalidate>
+        <div class="form-heading"><div><h2 id="model-title">مسئلهٔ اول: زمان تأمین ثابت</h2><p id="model-description"></p></div><button type="button" id="load-example" class="secondary">بارگذاری مثال جزوه</button></div>
+        <p class="sample-note" id="sample-note">داده‌های نمونهٔ جزوه وارد شده‌اند. همهٔ عددها قابل تغییرند.</p>
+        <div class="form-grid">
+          <section class="panel">
+            <h3><span id="demand-title">تقاضا در هر دوره</span></h3>
+            <p class="hint" id="demand-hint"></p>
+            <div class="table-wrap"><table class="input-table"><thead><tr><th scope="col" id="demand-column">مقدار تقاضا</th><th scope="col">احتمال (درصد)</th><th scope="col"><span class="sr-only">حذف ردیف</span></th></tr></thead><tbody id="demand-rows"></tbody></table></div>
+            <div class="table-tools"><button type="button" class="add-button" id="add-demand">+ افزودن ردیف</button><p id="demand-total" class="probability-total" aria-live="polite"></p></div>
+            <div id="lead-table" hidden>
+              <h3 class="section-break">زمان‌های احتمالی تأمین</h3>
+              <p class="hint">هر زمان را به صورت تعداد کامل دوره‌ها وارد کنید؛ مثلاً ۱، ۲ و ۳ روز.</p>
+              <div class="table-wrap"><table class="input-table"><thead><tr><th scope="col">زمان تأمین</th><th scope="col">احتمال (درصد)</th><th scope="col"><span class="sr-only">حذف ردیف</span></th></tr></thead><tbody id="lead-rows"></tbody></table></div>
+              <div class="table-tools"><button type="button" class="add-button" id="add-lead">+ افزودن ردیف</button><p id="lead-total" class="probability-total" aria-live="polite"></p></div>
+            </div>
+          </section>
+
+          <section class="panel settings">
+            <h3>اطلاعات محاسبه</h3>
+            <label for="goods">نوع کالا</label>
+            <select id="goods"><option value="countable">شمارشی (مثل قطعه و عدد)</option><option value="divisible">قابل تقسیم (مثل کیلوگرم و لیتر)</option></select>
+            <p class="hint">برای کالای شمارشی، نقطهٔ سفارش عدد صحیح است.</p>
+            <div id="service-fields">
+              <label for="time-unit">واحد زمان</label><select id="time-unit"><option value="روز">روز</option><option value="هفته" selected>هفته</option><option value="ماه">ماه</option></select>
+              <div id="fixed-lead-field"><label for="lead-time">زمان تأمین (تعداد دوره)</label><input id="lead-time" type="text" inputmode="numeric" value="2" aria-describedby="lead-help"><p class="hint" id="lead-help">مثلاً اگر واحد زمان هفته است، ۲ یعنی دو هفته.</p></div>
+              <label for="service-level">سطح خدمت مورد نظر (درصد)</label><input id="service-level" type="text" inputmode="decimal" value="94" aria-describedby="service-help"><p class="hint" id="service-help">احتمال اینکه در زمان تأمین کمبود نداشته باشیم. مثلاً ریسک ۶٪ یعنی سطح خدمت ۹۴٪.</p>
+            </div>
+            <div id="cost-fields" hidden>
+              <label for="annual-demand">تقاضای سالانه (مقدار کالا)</label><input id="annual-demand" type="text" inputmode="decimal" value="10000">
+              <label for="order-quantity">مقدار کالا در هر سفارش</label><input id="order-quantity" type="text" inputmode="decimal" value="2000">
+              <label for="money-unit">واحد پول</label><select id="money-unit"><option>ریال</option><option>تومان</option></select>
+              <label for="shortage-cost">هزینهٔ کمبود هر واحد کالا</label><input id="shortage-cost" type="text" inputmode="decimal" value="5000">
+              <label for="holding-cost">هزینهٔ نگهداری هر واحد کالا در یک سال</label><input id="holding-cost" type="text" inputmode="decimal" value="1000"><p class="hint">همهٔ هزینه‌ها را با یک واحد پول وارد کنید. اگر هزینهٔ نگهداری ماهانه دارید، آن را در ۱۲ ضرب کنید.</p>
+            </div>
+          </section>
+        </div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div class="calculate-bar"><button class="primary" id="calculate" type="submit">محاسبهٔ نتیجه</button><p>عددهای فارسی و انگلیسی پذیرفته می‌شوند.<br>جمع احتمال‌های هر جدول باید ۱۰۰٪ باشد.</p></div>
+      </form>
+
+      <section id="results" class="results" tabindex="-1" aria-labelledby="result-title" hidden>
+        <div class="result-heading"><h2 id="result-title">نتیجهٔ محاسبه</h2><button class="secondary" type="button" id="print">چاپ نتیجه</button></div>
+        <div class="result-numbers"><div><p>نقطهٔ سفارش مجدد</p><strong id="r-result"></strong><small>وقتی موجودی به این مقدار رسید، سفارش بدهید.</small></div><div><p>ذخیرهٔ احتیاطی</p><strong id="ss-result"></strong><small>مقدار اضافه بر میانگین تقاضای زمان تأمین</small></div><div><p id="third-label">سطح خدمت واقعی</p><strong id="third-result"></strong><small id="third-hint"></small></div></div>
+        <p id="result-explanation" class="result-explanation"></p>
+        <div class="working"><h3>مراحل محاسبه</h3><ol id="steps"></ol></div>
+        <div id="scenario-section" hidden><h3>مقایسهٔ هزینه‌های سالانه</h3><p class="hint" id="scenario-hint"></p><div class="table-wrap"><table class="output-table"><thead><tr><th>نقطهٔ سفارش</th><th>ذخیرهٔ احتیاطی</th><th>هزینهٔ نگهداری</th><th>هزینهٔ کمبود</th><th>مجموع هزینه</th></tr></thead><tbody id="scenario-rows"></tbody></table></div></div>
+        <details class="distribution-details"><summary>جدول احتمال تقاضا در زمان تأمین</summary><p class="hint">احتمال تجمعی یعنی احتمال اینکه کل تقاضا از مقدار این ردیف بیشتر نشود.</p><div class="table-wrap"><table class="output-table"><thead><tr><th>تقاضا در زمان تأمین</th><th>احتمال (درصد)</th><th>احتمال تجمعی (درصد)</th></tr></thead><tbody id="distribution-rows"></tbody></table></div></details>
+        <p class="rounding-note">«≈» یعنی عدد تا ۶ رقم اعشار گرد شده است. ذخیرهٔ احتیاطی می‌تواند به‌دلیل کسر شدن میانگین، اعشاری باشد.</p>
+      </section>
+
+      <footer>دانشگاه باهنر کرمان · استاد نامجو · پروژهٔ درس مبانی انبار</footer>
+    </main>
+  </div>
+</body>
+</html>

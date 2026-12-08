@@ -1,0 +1,18 @@
+* text=auto
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.bat text eol=crlf
+*.pdf binary
+*.png binary
+*.woff2 binary
+*.ttf binary
+*.wasm binary
+*.zip binary
+# Preserve the pinned runtime byte-for-byte for checksum verification.
+docs/pyodide/** -text

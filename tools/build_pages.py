@@ -1,0 +1,46 @@
+"""Build committed /docs for Pages: main branch, /docs folder.
+
+The exact inventory.py engine is shared by the local and browser versions.
+No deployment secrets, external CDNs, or API server are required.
+"""
+from pathlib import Path
+import hashlib
+import json
+import shutil
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = ROOT / "docs"
+
+def copy_file(source, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if source.resolve() != target.resolve():
+        shutil.copyfile(source, target)
+
+def build():
+    runtime = ROOT / "vendor" / "pyodide"
+    if not (runtime / "VERSION.json").exists():
+        runtime = PAGES / "pyodide"
+    if not (runtime / "VERSION.json").exists():
+        raise SystemExit("Run python tools/fetch_pyodide.py once before building Pages.")
+    manifest = json.loads((runtime / "VERSION.json").read_text(encoding="utf-8"))
+    for name, expected in manifest["sha256"].items():
+        source = runtime / name
+        if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Runtime checksum mismatch: {name}")
+        copy_file(source, PAGES / "pyodide" / name)
+    copy_file(runtime / "VERSION.json", PAGES / "pyodide" / "VERSION.json")
+    for name in ["index.html", "style.css", "app.js", "university-logo.png", "browser-client.js", "browser-worker.js"]:
+        copy_file(ROOT / "static" / name, PAGES / name)
+    for source in (ROOT / "static" / "fonts").iterdir():
+        if source.is_file(): copy_file(source, PAGES / "fonts" / source.name)
+    copy_file(ROOT / "inventory.py", PAGES / "inventory.py")
+    html = (PAGES / "index.html").read_text(encoding="utf-8")
+    marker = '  <script src="app.js?v=5" defer></script>'
+    if marker not in html: raise ValueError("Expected application script not found")
+    html = html.replace(marker, '  <script src="browser-client.js?v=1" defer></script>\n' + marker)
+    (PAGES / "index.html").write_text(html, encoding="utf-8")
+    (PAGES / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"Pages ready in {PAGES}: {manifest['version']}; {sum(p.stat().st_size for p in PAGES.rglob('*') if p.is_file()):,} bytes")
+
+if __name__ == "__main__":
+    build()
