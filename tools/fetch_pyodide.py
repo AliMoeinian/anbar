@@ -18,7 +18,7 @@ def finalize():
     license_url = f"https://raw.githubusercontent.com/pyodide/pyodide/{VERSION}/LICENSE"
     (OUT / "LICENSE").write_bytes(urllib.request.urlopen(license_url, timeout=30).read())
     manifest = {name: hashlib.sha256((OUT/name).read_bytes()).hexdigest() for name in sorted(FILES | {"LICENSE"})}
-    (OUT / "VERSION.json").write_text(json.dumps({"version":VERSION,"sha256":manifest},indent=2)+"\n",encoding="utf-8")
+    (OUT / "VERSION.json").write_text(json.dumps({"version":VERSION,"sha256":manifest},indent=2)+"\n",encoding="utf-8",newline="\n")
 
 def main():
     metadata = json.load(urllib.request.urlopen(f"https://registry.npmjs.org/pyodide/{VERSION}", timeout=30))
