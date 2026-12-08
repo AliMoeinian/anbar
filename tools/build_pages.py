@@ -5,6 +5,7 @@ No deployment secrets, external CDNs, or API server are required.
 """
 from pathlib import Path
 import hashlib
+import gzip
 import json
 import shutil
 
@@ -29,15 +30,19 @@ def build():
             raise ValueError(f"Runtime checksum mismatch: {name}")
         copy_file(source, PAGES / "pyodide" / name)
     copy_file(runtime / "VERSION.json", PAGES / "pyodide" / "VERSION.json")
+    # Pages does not gzip application/wasm automatically. The worker decompresses
+    # this stream, reducing the cold download from ~9.6 MB to ~3.5 MB.
+    wasm = (PAGES / "pyodide" / "pyodide.asm.wasm").read_bytes()
+    (PAGES / "pyodide" / "pyodide.asm.wasm.gz").write_bytes(gzip.compress(wasm, compresslevel=9, mtime=0))
     for name in ["index.html", "style.css", "app.js", "university-logo.png", "browser-client.js", "browser-worker.js"]:
         copy_file(ROOT / "static" / name, PAGES / name)
     for source in (ROOT / "static" / "fonts").iterdir():
         if source.is_file(): copy_file(source, PAGES / "fonts" / source.name)
     copy_file(ROOT / "inventory.py", PAGES / "inventory.py")
     html = (PAGES / "index.html").read_text(encoding="utf-8")
-    marker = '  <script src="app.js?v=5" defer></script>'
+    marker = '  <script src="app.js?v=6" defer></script>'
     if marker not in html: raise ValueError("Expected application script not found")
-    html = html.replace(marker, '  <script src="browser-client.js?v=1" defer></script>\n' + marker)
+    html = html.replace(marker, '  <script src="browser-client.js?v=2" defer></script>\n' + marker)
     (PAGES / "index.html").write_text(html, encoding="utf-8")
     (PAGES / ".nojekyll").write_text("", encoding="utf-8")
     # Also support Pages configured as main / (root), with no redirect.

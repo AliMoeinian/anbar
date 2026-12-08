@@ -101,6 +101,8 @@ class PagesBrowserTests(unittest.TestCase):
         self.assertTrue(all(method=='GET' for method,url in self.requests),self.requests)
         self.assertTrue(all(url.startswith(self.base+'/docs/') for method,url in self.requests),self.requests)
         self.assertFalse(any('/api/' in url for method,url in self.requests))
+        self.assertTrue(any(url.endswith('/pyodide.asm.wasm.gz') for method,url in self.requests))
+        self.assertFalse(any(url.endswith('/pyodide.asm.wasm') for method,url in self.requests))
         # The root entry point must also work for main / (root) Pages settings.
         self.page.goto(self.base+'/')
         self.assertEqual(self.page.evaluate('document.baseURI'),self.base+'/docs/')

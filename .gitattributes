@@ -14,5 +14,6 @@
 *.ttf binary
 *.wasm binary
 *.zip binary
+*.gz binary
 # Preserve the pinned runtime byte-for-byte for checksum verification.
 docs/pyodide/** -text

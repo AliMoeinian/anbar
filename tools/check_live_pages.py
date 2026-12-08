@@ -30,6 +30,8 @@ with sync_playwright() as p:
     page.evaluate('document.fonts.ready')
     assert page.evaluate("document.fonts.check('16px Vazir','انبار')")
     started=time.monotonic()
+    initial=page.evaluate('input=>window.inventoryCalculator.calculate(input)',inputs[0])
+    assert initial==expected[0],initial
     actual=page.evaluate('''async inputs=>{
       const result=[];
       for(const input of inputs)result.push(await window.inventoryCalculator.calculate(input));

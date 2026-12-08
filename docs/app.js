@@ -153,7 +153,7 @@ function render(result, input) {
 $("calculator").addEventListener("submit",async event=>{
   event.preventDefault();invalidate();
   const thisRevision=revision,id=++requestId,input=collect(),button=$("calculate");
-  button.disabled=true;button.textContent="در حال محاسبه…";
+  button.disabled=true;button.textContent=window.inventoryCalculator && !window.inventoryCalculator.isReady?"در حال آماده‌سازی محاسبه…":"در حال محاسبه…";
   try {
     let result, ok=true;
     if(window.inventoryCalculator) {
